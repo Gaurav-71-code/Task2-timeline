@@ -1,0 +1,212 @@
+:root {
+    --bg: #ffffff;
+    --card-bg: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --accent-start: #10b981;
+    --accent-end: #3b82f6;
+    --line-thick: 5px;
+    --line-thin: 3.66px;
+    --grid-gap: 56px;
+    --row-top: 70px; /* distance from top to baseline row */
+    --maxw: 1400px;
+    --radius: 15px;
+    --shadow: none;
+    --pattern-gap: 4px; /* vertical pattern spacing */
+    --pattern-thickness: 2px; /* visible stripe thickness */
+    --pattern-opacity: 0.9; /*visibility of pattern */
+    --dash-length: 24px;
+    --dash-gap: 12px;
+    --dot-size: 5px;
+    --dot-gap: 11px;
+    --curve-radius: 1px; /* curve size for bottom thinning near card edges */
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+}
+
+.timeline-wrap {
+    width: 100%;
+    min-height: 100vh;
+    padding: 72px 24px 96px 24px;
+    display: grid;
+    place-items: center;
+}
+
+.timeline {
+    width: 100%;
+    max-width: var(--maxw);
+    margin: 0 auto;
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(24px,1fr) repeat(4, minmax(250px, 1fr)) minmax(24px,1fr);
+    grid-template-rows: var(--row-top) var(--line-thick) auto;
+    column-gap: var(--grid-gap);
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.base-line {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    align-self: center;
+    height: var(--line-thick);
+    background: linear-gradient(90deg, #018EC8 0%, #2EAFB6 50%, #22BB8F 100%);
+    border-radius: 1px;
+    z-index: 1;
+    box-shadow: 0 1px 0 rgba(0,0,0,0.05) inset;
+}
+
+/* Masks hide only the bottom portion so the line gets thin from downside */
+.mask {
+    grid-row: 2;
+    align-self: end;
+    height: calc(var(--line-thick) - var(--line-thin) + 1px);
+    background: var(--bg);
+    z-index: 2;
+    border-top-left-radius: var(--curve-radius);
+    border-top-right-radius: var(--curve-radius);
+    pointer-events: none;
+}
+
+
+.pattern {
+    grid-row: 2;
+    align-self: end;
+    height: calc(var(--line-thick) - var(--line-thin));
+    z-index: 2;
+    border-bottom-left-radius: 999px;
+    border-bottom-right-radius: 999px;
+    background-image: repeating-linear-gradient(
+        to bottom,
+        rgba(244, 247, 251, var(--pattern-opacity)) 0 var(--pattern-thickness),
+        transparent var(--pattern-thickness) calc(var(--pattern-thickness) + var(--pattern-gap))
+    );
+    background-color: transparent;
+    pointer-events: none;
+}
+.mask.c1 { grid-column: 2; }
+.mask.c2 { grid-column: 3; }
+.mask.c3 { grid-column: 4; }
+.mask.c4 { grid-column: 5; }
+
+
+.pattern-line {
+    grid-row: 2;
+    align-self: start;
+    height: var(--line-thin);
+    background: linear-gradient(90deg, #018EC8 0%, #2EAFB6 50%, #22BB8F 100%);
+    border-top-left-radius: 999px;
+    border-top-right-radius: 999px;
+    z-index: 3;
+    pointer-events: none;
+}
+
+/* Dashed pattern using CSS masks */
+.pattern-line.pattern--dashed {
+    -webkit-mask-image: repeating-linear-gradient(
+        to right,
+        #000 0 calc(var(--dash-length)),
+        transparent calc(var(--dash-length)) calc(var(--dash-length) + var(--dash-gap))
+    );
+    mask-image: repeating-linear-gradient(
+        to right,
+        #000 0 calc(var(--dash-length)),
+        transparent calc(var(--dash-length)) calc(var(--dash-length) + var(--dash-gap))
+    );
+    -webkit-mask-size: auto 100%;
+    mask-size: auto 100%;
+    -webkit-mask-repeat: repeat;
+    mask-repeat: repeat;
+}
+
+.pattern-line.pattern--dotted {
+    background: linear-gradient(90deg, var(--accent-start), var(--accent-end));
+    -webkit-mask-image: radial-gradient(circle var(--dot-size) at center, #000 98%, transparent 100%);
+    mask-image: radial-gradient(circle var(--dot-size) at center, #000 98%, transparent 100%);
+    -webkit-mask-size: calc(var(--dot-size) + var(--dot-gap)) 100%;
+    mask-size: calc(var(--dot-size) + var(--dot-gap)) 100%;
+    -webkit-mask-repeat: repeat;
+    mask-repeat: repeat;
+}
+
+
+.pattern-line.pattern--diagonal {
+    background-image:
+        linear-gradient(90deg, var(--accent-start), var(--accent-end));
+    -webkit-mask-image: repeating-linear-gradient(
+        135deg,
+        #000 0 6px,
+        transparent 6px 14px
+    );
+    mask-image: repeating-linear-gradient(
+        135deg,
+        #000 0 6px,
+        transparent 6px 14px
+    );
+}
+.thin.c1 { grid-column: 2; }
+.thin.c2 { grid-column: 3; }
+.thin.c3 { grid-column: 4; }
+.thin.c4 { grid-column: 5; }
+
+/* Cards row */
+.cards { display: contents; }
+
+.card {
+    grid-row: 3;
+    background: var(--card-bg);
+    border: 1px solid rgba(2,6,23,0.06);
+    border-radius: var(--radius);
+    padding: 18px 16px;
+    text-align: center;
+    box-shadow: var(--shadow);
+    position: relative;
+    z-index: 4;
+    transition: transform .2s ease, box-shadow .2s ease;
+    min-height: 180px;
+    display: flex;
+        flex-direction: column;
+    justify-content: center;
+}
+.card:hover { transform: translateY(-2px); box-shadow: 0 14px 40px rgba(15,23,42,0.12); }
+.card.c1 { grid-column: 2; }
+.card.c2 { grid-column: 3; }
+.card.c3 { grid-column: 4; }
+.card.c4 { grid-column: 5; }
+
+.dot {
+    width: 20px; height: 20px; border-radius: 50%;
+    position: absolute; left: 50%; transform: translate(-50%, -50%);
+    top: calc(-1 * (var(--row-top) - (var(--line-thick) / 2)));
+    z-index: 5;
+    box-shadow: 0 4px 12px rgba(2,6,23,0.12);
+}
+.c1 .dot { background: #23bc8d; }
+.c2 .dot { background: #008ec8; }
+.c3 .dot { background: #008ec8; }
+.c4 .dot { background: #008ec8; }
+
+.year { font-size: 24px; font-weight: 700; color: #0ea5e9; margin-bottom: 8px; letter-spacing: -0.2px; }
+.desc { font-size: 18px; color: var(--muted); line-height: 1.65; font-weight: 520; }
+
+@media (max-width: 960px) {
+    :root { --row-top: 96px; --grid-gap: 20px; --line-thick: 7px; }
+    .timeline { grid-template-columns: 12px repeat(4, 1fr) 12px; }
+    .year { font-size: 22px; }
+}
+
+@media (max-width: 720px) {
+    .timeline {
+        grid-template-columns: 1fr;
+        grid-template-rows: 40px auto;
+    }
+    .base-line, .mask, .thin { display: none; }
+    .card { grid-column: 1; margin-bottom: 24px; }
+    .dot { position: relative; top: -10px; }
+}
